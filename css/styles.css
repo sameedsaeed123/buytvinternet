@@ -1,0 +1,254 @@
+/* ==========================================================================
+   buytvphoneinternet.com — custom styles layered on top of Tailwind utilities.
+   Telecom "signal" design language: paper canvas, hard-edged tactile cards,
+   marquee ticker, animated equalizer + signal waves, marker-highlight type.
+   ========================================================================== */
+
+:root {
+	--reveal-distance: 28px;
+	--ink: #14110b;
+	--paper: #f6f1e7;
+}
+
+html {
+	scroll-behavior: smooth;
+}
+
+body {
+	-webkit-font-smoothing: antialiased;
+	text-rendering: optimizeLegibility;
+	background-color: var(--paper);
+}
+
+/* Faint paper grain so the cream canvas reads as a material, not flat fill. */
+body::before {
+	content: "";
+	position: fixed;
+	inset: 0;
+	z-index: 0;
+	pointer-events: none;
+	opacity: 0.4;
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
+}
+
+main,
+#site-footer {
+	position: relative;
+	z-index: 1;
+}
+
+#site-header {
+	position: relative;
+	z-index: 50;
+}
+
+/* Emphasis word: solid electric blue (no rainbow gradient slop). */
+.text-gradient {
+	color: #1b45ff;
+}
+
+/* Marker-highlight swash behind a hero word — hand-drawn telecom energy. */
+.highlight {
+	position: relative;
+	white-space: nowrap;
+}
+
+.highlight::after {
+	content: "";
+	position: absolute;
+	left: -0.1em;
+	right: -0.1em;
+	bottom: 0.08em;
+	height: 0.42em;
+	background: #cef34a;
+	z-index: -1;
+	transform: rotate(-1.2deg);
+	border-radius: 2px;
+}
+
+/* Mono technical "kicker" label used above headings. */
+.kicker {
+	font-family: "Space Mono", ui-monospace, monospace;
+	letter-spacing: 0.22em;
+	text-transform: uppercase;
+}
+
+/* Tactile hard-edged card: thick ink border + solid offset shadow. */
+.card-hard {
+	border: 2px solid #14110b;
+	box-shadow: 6px 6px 0 0 #14110b;
+	transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.card-hard:hover {
+	transform: translate(-3px, -3px);
+	box-shadow: 9px 9px 0 0 #14110b;
+}
+
+.card-hard.on-dark {
+	border-color: rgba(255, 255, 255, 0.16);
+	box-shadow: 6px 6px 0 0 rgba(206, 243, 74, 0.9);
+}
+
+.card-hard.on-dark:hover {
+	box-shadow: 9px 9px 0 0 rgba(206, 243, 74, 0.9);
+}
+
+/* Glass surfaces (used on dark hero panels). */
+.glass-dark {
+	background: rgba(20, 17, 11, 0.55);
+	backdrop-filter: blur(16px);
+	-webkit-backdrop-filter: blur(16px);
+	border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* Gradient ring — recolored to blue → lime signal. */
+.ring-gradient {
+	position: relative;
+}
+
+.ring-gradient::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+	padding: 2px;
+	background: linear-gradient(135deg, #1b45ff, #cef34a 70%, #ff5c35);
+	-webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+	-webkit-mask-composite: xor;
+	mask-composite: exclude;
+	pointer-events: none;
+}
+
+/* Dotted node grid for dark sections. */
+.dot-grid {
+	background-image: radial-gradient(rgba(255, 255, 255, 0.1) 1px, transparent 1px);
+	background-size: 22px 22px;
+}
+
+/* ---- Provider marquee ticker ---------------------------------------------- */
+.marquee {
+	overflow: hidden;
+	-webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+	mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+
+.marquee__track {
+	display: inline-flex;
+	white-space: nowrap;
+	will-change: transform;
+}
+
+.marquee:hover .marquee__track {
+	animation-play-state: paused;
+}
+
+/* ---- Equalizer (bandwidth bars) ------------------------------------------- */
+.eq {
+	display: flex;
+	align-items: flex-end;
+	gap: 4px;
+	height: 100%;
+}
+
+.eq span {
+	flex: 1;
+	background: linear-gradient(180deg, #cef34a, #1b45ff);
+	border-radius: 3px;
+	transform-origin: bottom;
+	animation: equalize 1.1s ease-in-out infinite;
+}
+
+@keyframes equalize {
+	0%,
+	100% {
+		transform: scaleY(0.3);
+	}
+	50% {
+		transform: scaleY(1);
+	}
+}
+
+/* ---- Animated signal waves ------------------------------------------------ */
+.wave-track {
+	animation: wave-slide 9s linear infinite;
+}
+
+@keyframes wave-slide {
+	0% {
+		transform: translateX(0);
+	}
+	100% {
+		transform: translateX(-50%);
+	}
+}
+
+/* ---- Scroll reveal -------------------------------------------------------- */
+.reveal {
+	opacity: 0;
+	transform: translateY(var(--reveal-distance));
+	transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+	will-change: opacity, transform;
+}
+
+.reveal.is-visible {
+	opacity: 1;
+	transform: translateY(0);
+}
+
+/* ---- FAQ accordion -------------------------------------------------------- */
+.faq-answer {
+	display: grid;
+	grid-template-rows: 0fr;
+	transition: grid-template-rows 0.35s ease;
+}
+
+.faq-item.open .faq-answer {
+	grid-template-rows: 1fr;
+}
+
+.faq-answer > div {
+	overflow: hidden;
+}
+
+.faq-item.open .faq-icon {
+	transform: rotate(45deg);
+}
+
+/* ---- Header ---------------------------------------------------------------- */
+.site-header {
+	transition: background-color 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+}
+
+.has-dropdown:hover .dropdown-panel,
+.has-dropdown:focus-within .dropdown-panel {
+	opacity: 1;
+	visibility: visible;
+	transform: translateY(0);
+}
+
+.dropdown-panel {
+	opacity: 0;
+	visibility: hidden;
+	transform: translateY(8px);
+	transition: opacity 0.22s ease, transform 0.22s ease, visibility 0.22s;
+}
+
+/* Respect reduced-motion. */
+@media (prefers-reduced-motion: reduce) {
+	html {
+		scroll-behavior: auto;
+	}
+	.reveal {
+		opacity: 1;
+		transform: none;
+		transition: none;
+	}
+	.animate-float,
+	.animate-marquee,
+	.marquee__track,
+	.wave-track,
+	.eq span {
+		animation: none !important;
+	}
+}
